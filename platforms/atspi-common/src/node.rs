@@ -370,8 +370,15 @@ impl NodeWrapper<'_> {
     }
 
     fn size_of_set(&self) -> Option<String> {
+        // Honor the provider's explicit size-of-set first, mirroring
+        // position_in_set above; only fall back to deriving it from the
+        // selection container when the provider hasn't set it. Without this,
+        // a provider that sets size_of_set directly on each item (rather than
+        // on the container) has its value silently dropped, so `setsize` never
+        // reaches AT-SPI even though `posinset` does.
         self.0
-            .size_of_set_from_container(&filter)
+            .size_of_set()
+            .or_else(|| self.0.size_of_set_from_container(&filter))
             .map(|s| s.to_string())
     }
 
