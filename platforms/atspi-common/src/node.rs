@@ -325,6 +325,18 @@ impl NodeWrapper<'_> {
                 atspi_state.insert(State::Selected);
             }
         }
+        // Mirror the size_of_set fix: the provider's expand/collapse state
+        // (AccessKit `Expanded`, set via `node.set_expanded`) was silently
+        // dropped here — the AT-SPI layer never inserted Expandable/Expanded,
+        // so a combobox/disclosure that sets `accessible-expanded` had no
+        // `expanded` state reach a screen reader even though `posinset`/
+        // `setsize` did. Honor it, mirroring the is_selected block above.
+        if let Some(expanded) = state.data().is_expanded() {
+            atspi_state.insert(State::Expandable);
+            if expanded {
+                atspi_state.insert(State::Expanded);
+            }
+        }
         if state.is_text_input() {
             atspi_state.insert(State::SelectableText);
             atspi_state.insert(match state.is_multiline() {
